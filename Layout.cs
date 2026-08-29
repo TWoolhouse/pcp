@@ -12,6 +12,7 @@ namespace PCP.Layout
 
 	public class Linear(IRegion region, bool reverse = false) : ILayout
 	{
+		public readonly IRegion region = region;
 		public int Count => region.Count;
 		public ICommand[] Command(IEnumerable<Unicolour> colors)
 		{
@@ -20,28 +21,28 @@ namespace PCP.Layout
 		}
 	}
 
-	public class Circle(IRegion region, decimal[] LedAngle) : ILayout
+	public class Circle(IRegion region, double[]? LedAngle = null) : ILayout
 	{
-		public readonly (int LedIndex, decimal Angle)[] LedAngle = [.. LedAngle.Index().OrderBy(i => i.Item)];
-
+		public readonly (int LedIndex, double Angle)[] LedAngle = [.. (LedAngle ?? Enumerable.Range(0, region.Count).Select(i => i * 360.0 / region.Count)).Index().OrderBy(i => i.Item)];
+		public readonly IRegion region = region;
 		public int Count => LedAngle.Length;
 
-		public int[] Nearby(decimal Angle, decimal Width)
+		public int[] Nearby(double Angle, double Width)
 		{
 			return [.. LedAngle.Select(la => (la.LedIndex, Diff: AngleBetween(Angle, la.Angle)))
 				.Where(la => la.Diff <= Width / 2)
 				.Select(la => la.LedIndex)];
 		}
 
-		public int Nearest(decimal Angle)
+		public int Nearest(double Angle)
 		{
 			return LedAngle.MinBy(la => AngleBetween(Angle, la.Angle)).LedIndex;
 		}
 
-		protected decimal AngleBetween(decimal Angle1, decimal Angle2)
+		protected double AngleBetween(double Angle1, double Angle2)
 		{
-			decimal diff = (Angle2 - Angle1) % 360;
-			if (diff < 0) diff += 360;
+			double diff = (Angle2 - Angle1) % 360.0;
+			if (diff < 0) diff += 360.0;
 			return diff;
 		}
 

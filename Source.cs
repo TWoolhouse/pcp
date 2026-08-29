@@ -2,6 +2,6 @@ namespace PCP
 {
 	public static class Source
 	{
-		public static decimal? Heat(params IEnumerable<Fan> fans) => (decimal?)fans.Average(f => f.CurrentPercent);
+		public static double? Heat(params IEnumerable<Fan> fans) => fans.Average(f => f.CurrentPercent);
 	}
 }

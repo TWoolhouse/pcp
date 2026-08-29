@@ -6,6 +6,7 @@ namespace PCP.Rainbow
 	public interface IRegion : ILayout
 	{
 		public IRegion this[Range range] { get; }
+		public IRegion this[Index idx] { get { return this[new Range(idx, new Index(idx.Value + (idx.IsFromEnd ? -1 : 1), idx.IsFromEnd))]; } }
 	}
 
 	namespace Region
@@ -92,7 +93,6 @@ namespace PCP.Rainbow
 			{
 				get
 				{
-					throw new NotImplementedException();
 					var (o, l) = range.GetOffsetAndLength(Count);
 					List<IRegion> selected = [];
 					int offset = 0;

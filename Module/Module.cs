@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using PCP.Rainbow;
 
 namespace PCP
@@ -27,16 +28,26 @@ namespace PCP
 
 	public record Packet(ICommand[] Commands, IEnumerable<IModule>? Create = null, bool Destroy = false);
 
-	public class ModuleManager
+	public class ModuleManager(params IEnumerable<IModule> modules) : IModule
 	{
-		public List<IModule> Modules = [];
+		public List<IModule> Modules = [.. modules];
 		public readonly Frame Frame = new();
 
 		public TimeSpan PollRate => Modules.MinBy(m => m.PollRate.TotalMilliseconds)?.PollRate ?? TimeSpan.FromSeconds(1);
 
-		public List<ICommand> Run()
+		public List<ICommand> Tick()
 		{
 			Frame.Update();
+			return Commands(Frame);
+		}
+
+		public Packet Update(Frame Frame)
+		{
+			return new Packet([.. Commands(Frame)]);
+		}
+
+		protected List<ICommand> Commands(Frame Frame)
+		{
 			List<ICommand> commands = [];
 			HashSet<IModule> PendingDestroy = [];
 
@@ -58,5 +69,6 @@ namespace PCP
 			Modules = [.. Modules.Except(PendingDestroy)];
 			return commands;
 		}
+
 	}
 }

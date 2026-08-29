@@ -2,10 +2,10 @@ namespace PCP
 {
 	public class LinearInterpolator<T>
 	{
-		internal readonly (decimal percentage, T obj)[] points;
-		internal readonly Func<T, T, decimal, T> lerp;
+		internal readonly (double percentage, T obj)[] points;
+		internal readonly Func<T, T, double, T> lerp;
 
-		public LinearInterpolator(Func<T, T, decimal, T> lerp, params (decimal percentage, T obj)[] points)
+		public LinearInterpolator(Func<T, T, double, T> lerp, params (double percentage, T obj)[] points)
 		{
 			this.lerp = lerp;
 
@@ -18,7 +18,7 @@ namespace PCP
 			this.points = points;
 		}
 
-		public T Interpolate(decimal t)
+		public T Interpolate(double t)
 		{
 			if (t <= points[0].percentage) return points[0].obj;
 			if (t >= points[^1].percentage) return points[^1].obj;
@@ -36,7 +36,7 @@ namespace PCP
 			throw new InvalidOperationException("Unreachable code.");
 		}
 
-		public T Interpolate01(decimal t)
+		public T Interpolate01(double t)
 		{
 			return Interpolate(t * (points[^1].percentage - points[0].percentage) + points[0].percentage);
 		}
@@ -44,12 +44,12 @@ namespace PCP
 		public List<T> InterpolateMany(int count)
 		{
 			if (count <= 0) return [];
-			if (count == 1) return [Interpolate01(0.5m)];
+			if (count == 1) return [Interpolate01(0.5)];
 
 			var list = new List<T>(count);
 			for (int i = 0; i < count; i++)
 			{
-				var t = (decimal)i / (count - 1);
+				var t = (double)i / (count - 1);
 				list.Add(Interpolate01(t));
 			}
 			return list;

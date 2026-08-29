@@ -14,6 +14,10 @@ namespace PCP
 
 		public bool Wait(TimeSpan Interval)
 		{
+			if (Interval.TotalMicroseconds <= 0)
+			{
+				return false;
+			}
 			var Now = DateTimeOffset.Now;
 			var WakeUp = LastTick + Interval;
 			if (Now >= (WakeUp + Interval))

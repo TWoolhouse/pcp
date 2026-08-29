@@ -3,16 +3,16 @@ using Wacton.Unicolour;
 
 namespace PCP.Module
 {
-	public class Thermometer(Layout.Linear layout, Func<decimal?> GetTemperature) : IModule
+	public class Thermometer(Layout.Linear layout, Func<double?> GetTemperature) : IModule
 	{
 		public TimeSpan PollRate => TimeSpan.FromSeconds(1);
-		protected readonly Func<decimal?> GetTemperature = GetTemperature;
+		protected readonly Func<double?> GetTemperature = GetTemperature;
 
 		public Packet Update(Frame frame)
 		{
 			var colors = Effect.Solid(new(ColourSpace.Rgb255, 255, 255, 0), layout.Count);
-			decimal? temp = GetTemperature();
-			if (temp is decimal t)
+			double? temp = GetTemperature();
+			if (temp is double t)
 			{
 				colors = Effect.HighlightPoint(
 					colors,

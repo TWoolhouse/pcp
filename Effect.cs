@@ -5,7 +5,7 @@ namespace PCP
 {
 	public class Effect
 	{
-		public static Unicolour[] HighlightPoint(Unicolour[] colors, Unicolour highlight, decimal t)
+		public static Unicolour[] HighlightPoint(Unicolour[] colors, Unicolour highlight, double t)
 		{
 			var i = (int)(colors.Length * t);
 			colors[i] = highlight;
